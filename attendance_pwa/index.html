@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#bf487c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="سجل الحضور">
+  <meta name="description" content="سجل حضور المعلمين والطلاب مع حساب النسب وأرشيف محلي وتواريخ هجرية وميلادية.">
+  <meta name="color-scheme" content="light">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <title>سجل الحضور | الحضور والغياب</title>
+  <style>
+    :root {
+      --accent:#bb4077; --accent-dark:#8f2856; --accent-rgb:187,64,119;
+      --accent-pale:#fff0f6; --accent-soft:#fce0eb; --background:#fff7fa;
+      --ink:#242733; --muted:#747986; --line:#e8e7eb; --card:#fff;
+      --shadow:0 16px 54px rgba(98,40,65,.07); --red:#c14356;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+    }
+    body[data-gender="boys"] { --accent:#256bc2; --accent-dark:#14519e; --accent-rgb:37,107,194; --accent-pale:#edf5ff; --accent-soft:#d9e9ff; --background:#f4f8ff; --shadow:0 16px 54px rgba(30,78,136,.075); }
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{scroll-behavior:smooth}
+    body {margin:0; min-height:100vh; background:var(--background); color:var(--ink); transition:background .25s ease; -webkit-font-smoothing:antialiased}
+    button,input,select {font:inherit}
+    button {cursor:pointer; -webkit-tap-highlight-color:transparent}
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:3px solid rgba(var(--accent-rgb),.3);outline-offset:3px}
+    .ambient{position:fixed;inset:0 0 auto 0;height:450px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 75% 0%,rgba(var(--accent-rgb),.14),transparent 60%)}
+    .container{width:min(1120px,calc(100% - 40px));margin:0 auto;padding-bottom:55px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:29px 0 24px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-icon{width:47px;height:47px;border-radius:16px;background:var(--accent);display:grid;place-items:center;box-shadow:0 8px 23px rgba(var(--accent-rgb),.19);color:#fff;flex:none}
+    .brand-title{font-size:19px;font-weight:850;line-height:1.3}
+    .brand-desc{font-size:12px;color:var(--muted);margin-top:4px}
+    .local-label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#47775d;background:#ecf8f0;border:1px solid #d1efdc;padding:10px 12px;border-radius:13px;white-space:nowrap}
+    .local-dot{width:8px;height:8px;border-radius:50%;background:#45a16d}
+    .intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:5px 0 23px}
+    .eyebrow{font-size:13px;color:var(--accent);font-weight:800;margin:0 0 9px;letter-spacing:.1px}
+    h1{font-size:clamp(26px,4.3vw,38px);line-height:1.34;letter-spacing:-.7px;margin:0 0 10px;font-weight:850}
+    .lead{font-size:14px;color:var(--muted);line-height:1.8;margin:0}
+    .switcher{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 3px 18px rgba(0,0,0,.025)}
+    .gender-btn{border:0;border-radius:11px;padding:11px 18px;color:#7b8290;background:transparent;font-weight:800;white-space:nowrap;transition:.2s}
+    .gender-btn[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(var(--accent-rgb),.19)}
+    .date-layout{display:grid;grid-template-columns:1.1fr .9fr .9fr;gap:13px;margin-bottom:18px}
+    .date-card,.panel{background:var(--card);border:1px solid rgba(75,55,70,.075);border-radius:21px;box-shadow:var(--shadow)}
+    .date-card{min-height:116px;padding:23px 23px 19px}
+    .date-card.primary{background:linear-gradient(132deg,var(--accent),var(--accent-dark));color:#fff;border:0;box-shadow:0 15px 30px rgba(var(--accent-rgb),.21)}
+    .meta-label{font-size:12px;color:#878995;display:flex;gap:7px;align-items:center;margin-bottom:12px;font-weight:750}
+    .date-card.primary .meta-label{color:rgba(255,255,255,.8)}
+    .big-day{font-size:25px;font-weight:850}
+    .date-number{font-size:19px;font-weight:850;line-height:1.5;overflow-wrap:anywhere}
+    .card-note{font-size:11px;opacity:.78;margin-top:7px}
+    .panel{padding:24px;margin-bottom:17px}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+    .panel-heading{margin:0;font-size:20px;font-weight:850;line-height:1.3}
+    .panel-subtitle{color:var(--muted);font-size:13px;margin:7px 0 0;line-height:1.7}
+    .mini-tag{border-radius:11px;background:var(--accent-pale);color:var(--accent-dark);padding:8px 11px;font-size:12px;font-weight:800;white-space:nowrap}
+    .table-scroll{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:15px;scrollbar-color:#b7b4be #f7f7f9}
+    .attendance-table{border-collapse:separate;border-spacing:0;width:100%;min-width:735px;text-align:center;table-layout:fixed}
+    .attendance-table th,.attendance-table td{border-bottom:1px solid var(--line);border-left:1px solid #f0f0f2;vertical-align:middle}
+    .attendance-table tr>*:last-child{border-left:0}
+    .attendance-table tbody tr:last-child>*{border-bottom:0}
+    .attendance-table thead th{background:#f8f8fa;color:#5f6470;padding:17px 9px;font-size:12px;font-weight:850;letter-spacing:0}
+    .attendance-table thead th:first-child{width:165px}
+    .attendance-table th:first-child{position:sticky;right:0;z-index:2;box-shadow:-2px 0 8px rgba(0,0,0,.035)}
+    .attendance-table thead th:first-child{z-index:3;background:#f8f8fa}
+    .attendance-table tbody th{padding:17px 12px;background:#fff;text-align:right}
+    .attendance-table tbody td{padding:18px 10px;height:112px}
+    .person-label{color:var(--accent-dark);font-weight:850;font-size:15px;display:block;margin-bottom:12px}
+    .mode-caption{display:block;font-size:10px;color:#8c8d96;font-weight:700;margin-bottom:5px}
+    .mode-select{width:100%;border:1px solid #e3e4e9;border-radius:9px;background:#fcfcfd;padding:7px 5px;color:#4b505a;font-size:11px;font-weight:700;outline:none}
+    .count-input{width:100%;max-width:125px;border:1.5px solid #dedfe5;border-radius:12px;background:#fff;padding:13px 5px;text-align:center;font-size:21px;color:var(--ink);font-weight:800;direction:ltr;font-variant-numeric:tabular-nums;appearance:none;transition:.2s}
+    .count-input::placeholder{font-size:14px;color:#bec2cb;font-weight:500}
+    .count-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.08);outline:none}
+    .computed-value{font-size:24px;color:var(--accent-dark);font-weight:850;direction:ltr;font-variant-numeric:tabular-nums}
+    .calculated-caption{font-size:10px;color:#989ba5;margin-top:9px}
+    .rate{font-size:21px;font-weight:850;direction:ltr;white-space:nowrap}
+    .rate.attendance{color:#168260}
+    .rate.absence{color:#d15767}
+    .rate.no-data{color:#b8bcc5}
+    .rate-bar{height:6px;background:#eff0f2;border-radius:99px;margin:11px auto 0;max-width:90px;overflow:hidden;direction:ltr}
+    .rate-fill{height:100%;width:0;transition:width .2s;background:#2aa079;border-radius:99px}
+    .rate-bar.absence .rate-fill{background:#df7080}
+    .help-line{margin:14px 2px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;line-height:1.8;color:#868a94}
+    .help-dot{display:inline-block;width:7px;height:7px;background:var(--accent);border-radius:50%;margin-left:5px}
+    .row-errors{color:var(--red);font-size:12px;font-weight:750;margin-top:10px;min-height:17px}
+    .action-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:21px}
+    .btn{border:1px solid transparent;border-radius:12px;padding:13px 18px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:800;font-size:13px;transition:transform .1s,background .2s;white-space:nowrap}
+    .btn:active{transform:scale(.985)}
+    .btn-primary{background:var(--accent);color:#fff;box-shadow:0 7px 17px rgba(var(--accent-rgb),.18)}
+    .btn-secondary{background:var(--accent-pale);color:var(--accent-dark)}
+    .btn-plain{background:#fff;color:#666b76;border-color:var(--line)}
+    .btn-danger{background:#fff3f3;color:#b9414f}
+    .btn-small{padding:9px 12px;font-size:12px;border-radius:10px}
+    .lower-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:17px;align-items:start}
+    .settings-title{display:flex;gap:9px;align-items:center}
+    .settings-desc{color:var(--muted);font-size:12px;line-height:1.75;margin:9px 0 15px}
+    .section-label{display:block;font-size:12px;font-weight:800;margin:0 0 8px}
+    .field{border:1px solid #dedfe7;background:#fff;border-radius:11px;width:100%;padding:11px 12px;color:var(--ink);font-size:14px;outline:none;min-width:0}
+    .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.08)}
+    .field::placeholder{color:#aeb1bb}
+    .manual-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+    .manual-fields .full{grid-column:1/-1}
+    .fieldset-note{margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.75}
+    .archive-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .archive-list{display:flex;flex-direction:column;gap:10px;max-height:315px;overflow-y:auto;padding:1px}
+    .archive-empty{border:1px dashed #d8d9df;border-radius:13px;text-align:center;padding:24px 10px;color:#9699a2;background:#fcfcfd;font-size:13px;line-height:1.9}
+    .archive-item{padding:14px;border:1px solid #e7e7ed;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .archive-info{min-width:0}
+    .archive-name{font-size:13px;font-weight:850;margin-bottom:5px;overflow-wrap:anywhere}
+    .archive-meta{font-size:11px;color:#8a8e97;line-height:1.6;overflow-wrap:anywhere}
+    .archive-actions{display:flex;gap:6px;flex:none}
+    .icon-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;border:1px solid #e9e9ee;background:#fff;color:#626978}
+    .icon-btn.delete{color:#c65263;background:#fff8f8}
+    .footer{text-align:center;font-size:12px;color:#9598a2;padding:11px 0 0;line-height:1.85}
+    .storage-warning{background:#fff4dc;border:1px solid #efcf90;color:#875c22;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.8;margin-bottom:15px}
+    .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,25px);opacity:0;pointer-events:none;z-index:10;color:#fff;background:#292d36;box-shadow:0 8px 26px #0003;padding:12px 19px;border-radius:12px;font-size:13px;font-weight:750;transition:transform .2s,opacity .2s;max-width:calc(100% - 40px);text-align:center}
+    .toast.visible{opacity:1;transform:translate(-50%,0)}
+    .svg-icon{width:19px;height:19px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    @media(min-width:900px){.table-scroll{overflow-x:visible}.attendance-table{min-width:0}}
+    @media(max-width:760px){.container{width:min(100% - 24px,650px)}.topbar{padding:17px 0 25px}.intro{align-items:stretch;flex-direction:column;gap:18px}.switcher{align-self:flex-start}.date-layout{grid-template-columns:1fr 1fr}.date-card.primary{grid-column:1/-1}.date-card{min-height:104px;padding:17px 16px}.panel{padding:18px}.lower-grid{grid-template-columns:1fr}.date-number{font-size:16px}.big-day{font-size:25px}.panel-heading{font-size:18px}}
+    @media(max-width:400px){.local-label{padding:8px;font-size:10px}.brand-title{font-size:17px}.brand-icon{width:41px;height:41px;border-radius:13px}.meta-label{font-size:11px}.date-number{font-size:15px}.date-card{padding:15px 12px}.btn{padding:12px 14px}.archive-item{align-items:flex-start}.archive-actions{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{body{background:#fff}.topbar .local-label,.intro .switcher,.action-row,.lower-grid,.footer,.mode-select,.mode-caption,.help-line{display:none!important}.container{width:100%}.panel,.date-card{box-shadow:none}.table-scroll{overflow:visible}.attendance-table{min-width:0}.attendance-table th:first-child{position:static}.attendance-table th,.attendance-table td{padding:8px!important}.count-input{border:0}.panel{break-inside:avoid}}
+  </style>
+</head>
+<body data-gender="girls">
+  <div class="ambient" aria-hidden="true"></div>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l2 2 5-5"/></svg>
+        </div>
+        <div><div class="brand-title">سجل الحضور</div><div class="brand-desc">متابعة يومية سهلة ومنظمة</div></div>
+      </div>
+      <div class="local-label"><span class="local-dot"></span> حفظ محلي وخصوصي</div>
+    </header>
+
+    <section class="intro" aria-label="بيانات السجل">
+      <div><p class="eyebrow">لوحة متابعة الحضور والغياب</p><h1>كل الأرقام، في مكان واحد.</h1><p class="lead">أدخل قيمتين لكل فئة، وسيحسب التطبيق البقية والنسب تلقائيًا.</p></div>
+      <div class="switcher" role="group" aria-label="اختيار فئة المدرسة">
+        <button type="button" class="gender-btn" id="girlsBtn" aria-pressed="true">✿ بنات</button>
+        <button type="button" class="gender-btn" id="boysBtn" aria-pressed="false">◆ بنين</button>
+      </div>
+    </section>
+
+    <section class="date-layout" aria-label="تاريخ السجل">
+      <div class="date-card primary"><div class="meta-label">◷ &nbsp; يوم السجل</div><div class="big-day" id="weekday">—</div><div class="card-note" id="dateModeHint">يُحدّث تلقائيًا حسب تاريخ جهازك</div></div>
+      <div class="date-card"><div class="meta-label">▦ &nbsp; التاريخ الهجري</div><div class="date-number" id="hijri">—</div></div>
+      <div class="date-card"><div class="meta-label">▦ &nbsp; التاريخ الميلادي</div><div class="date-number" id="gregorian">—</div></div>
+    </section>
+
+    <div id="storageWarning" class="storage-warning" role="status" hidden></div>
+
+    <section class="panel" aria-labelledby="attendanceHeading">
+      <div class="panel-head"><div><h2 class="panel-heading" id="attendanceHeading">إحصائية الحضور</h2><p class="panel-subtitle">اختر طريقة الحساب لكل فئة، ثم اكتب الأرقام في الخانات المفتوحة.</p></div><span class="mini-tag">جدول يومي</span></div>
+      <div class="table-scroll" tabindex="0" aria-label="جدول الحضور، اسحب أفقيًا على الأجهزة الصغيرة">
+        <table class="attendance-table">
+          <thead><tr><th scope="col">الفئة</th><th scope="col">الإجمالي</th><th scope="col">الحضور</th><th scope="col">الغياب</th><th scope="col">نسبة الحضور</th><th scope="col">نسبة الغياب</th></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="help-line"><span><span class="help-dot"></span> الخانات ذات الإطار للكتابة، والقيم الأخرى تُحسب تلقائيًا.</span><span>على الجوال: اسحب الجدول أفقيًا لعرض جميع الأعمدة.</span></div>
+      <div id="rowErrors" class="row-errors" role="status" aria-live="polite"></div>
+      <div class="action-row">
+        <button class="btn btn-primary" type="button" id="saveArchiveBtn">✦ حفظ في الأرشيف</button>
+        <button class="btn btn-secondary" type="button" id="newRecordBtn">＋ سجل جديد</button>
+        <button class="btn btn-plain" type="button" id="printBtn">▤ طباعة</button>
+      </div>
+    </section>
+
+    <div class="lower-grid">
+      <section class="panel" aria-labelledby="settingsHeading">
+        <div class="settings-title"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.5 1.5 0 0 0 .3 1.65l.05.05-1.9 1.9-.05-.05a1.5 1.5 0 0 0-1.65-.3 1.5 1.5 0 0 0-.9 1.4V20h-2.7v-.1a1.5 1.5 0 0 0-.9-1.4 1.5 1.5 0 0 0-1.65.3l-.05.05-1.9-1.9.05-.05a1.5 1.5 0 0 0 .3-1.65 1.5 1.5 0 0 0-1.4-.9H6v-2.7h.1a1.5 1.5 0 0 0 1.4-.9 1.5 1.5 0 0 0-.3-1.65l-.05-.05 1.9-1.9.05.05a1.5 1.5 0 0 0 1.65.3 1.5 1.5 0 0 0 .9-1.4V4h2.7v.1a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.65-.3l.05-.05 1.9 1.9-.05.05a1.5 1.5 0 0 0-.3 1.65 1.5 1.5 0 0 0 1.4.9h.1v2.7h-.1a1.5 1.5 0 0 0-1.4.9Z" transform="translate(-1.5,-1.5) scale(1.12)"/></svg><h2 class="panel-heading" id="settingsHeading">إعدادات التاريخ</h2></div>
+        <p class="settings-desc">يمكنك الاعتماد على تاريخ الجهاز أو إدخال التاريخ يدويًا لتصحيح أي اختلاف.</p>
+        <label class="section-label" for="dateMode">طريقة تحديد التاريخ</label>
+        <select class="field" id="dateMode"><option value="auto">تلقائي — حسب تاريخ الجهاز</option><option value="manual">يدوي — أدخله بنفسي</option></select>
+        <div class="manual-fields" id="manualFields" hidden>
+          <div class="full"><label class="section-label" for="manualWeekday">اسم اليوم</label><input class="field" type="text" id="manualWeekday" maxlength="35" placeholder="مثال: الخميس" autocomplete="off"></div>
+          <div><label class="section-label" for="manualHijri">التاريخ الهجري</label><input class="field" type="text" id="manualHijri" maxlength="60" placeholder="مثال: ٢٥ جمادى الأولى ١٤٤٨ هـ" autocomplete="off"></div>
+          <div><label class="section-label" for="manualGregorian">التاريخ الميلادي</label><input class="field" type="text" id="manualGregorian" maxlength="60" placeholder="مثال: ٥ نوفمبر ٢٠٢٦" autocomplete="off"></div>
+        </div>
+        <p class="fieldset-note">التاريخ الهجري التلقائي يعتمد تقويم أم القرى المدعوم في المتصفح؛ ويمكن تعديله يدويًا عند الحاجة.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="archiveHeading">
+        <div class="panel-head"><div><h2 class="panel-heading" id="archiveHeading">الأرشيف المحفوظ</h2><p class="panel-subtitle">السجلات السابقة محفوظة على هذا الجهاز، ويمكن استعادتها.</p></div><span class="mini-tag" id="archiveCount">٠ سجلات</span></div>
+        <div class="archive-tools">
+          <button class="btn btn-plain btn-small" id="exportBtn" type="button">↓ نسخة احتياطية</button>
+          <button class="btn btn-plain btn-small" id="importBtn" type="button">↑ استيراد نسخة</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="archive-list" id="archiveList" aria-live="polite"></div>
+      </section>
+    </div>
+    <footer class="footer">تعمل البيانات محليًا على جهازك. لحمايتها من فقدان بيانات المتصفح، نزّل نسخة احتياطية دوريًا.</footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+  (() => {
+    'use strict';
+    const KEY = 'private-attendance-diary-v1';
+    const MODES = {
+      PA: { editable:['present','absent'], computed:'total', name:'حضور + غياب' },
+      TP: { editable:['total','present'], computed:'absent', name:'إجمالي + حضور' },
+      TA: { editable:['total','absent'], computed:'present', name:'إجمالي + غياب' }
+    };
+    const FIELDS = ['total','present','absent'];
+    const MAX = 999999999;
+    const numFmt = new Intl.NumberFormat('ar-SA', {maximumFractionDigits:1});
+    const countFmt = new Intl.NumberFormat('ar-SA', {maximumFractionDigits:0});
+    const blankRow = () => ({mode:'PA',values:{total:'',present:'',absent:''}});
+    const defaultState = () => ({gender:'girls',dateMode:'auto',manualDate:{weekday:'',hijri:'',gregorian:''},rows:[blankRow(),blankRow()],archives:[]});
+    const $ = id => document.getElementById(id);
+    let state = defaultState();
+    let canStore = true;
+    let toastTimeout;
+
+    const digitNormalize = value => String(value ?? '').replace(/[٠-٩]/g,ch=>String(ch.charCodeAt(0)-1632)).replace(/[۰-۹]/g,ch=>String(ch.charCodeAt(0)-1776)).trim();
+    function parseNumber(value) {
+      const str=digitNormalize(value);
+      if (!str) return null;
+      if (!/^\d{1,9}$/.test(str)) return Number.NaN;
+      const result=Number(str);
+      return result<=MAX?result:Number.NaN;
+    }
+    function sanitizeRow(input) {
+      const mode = Object.prototype.hasOwnProperty.call(MODES,input?.mode) ? input.mode:'PA';
+      const values={};
+      for (const key of FIELDS) values[key]=String(input?.values?.[key]??'').slice(0,12);
+      return {mode,values};
+    }
+    function sanitizeSnapshot(data) {
+      if(!data || typeof data!=='object') return null;
+      return {
+        gender:data.gender==='boys'?'boys':'girls',
+        dateMode:data.dateMode==='manual'?'manual':'auto',
+        manualDate:{
+          weekday:String(data.manualDate?.weekday??'').slice(0,35),
+          hijri:String(data.manualDate?.hijri??'').slice(0,60),
+          gregorian:String(data.manualDate?.gregorian??'').slice(0,60)
+        },
+        rows:[sanitizeRow(data.rows?.[0]),sanitizeRow(data.rows?.[1])]
+      };
+    }
+    function sanitizeArchive(item) {
+      const snapshot=sanitizeSnapshot(item?.snapshot);
+      if(!snapshot) return null;
+      return {
+        id:String(item.id??'').slice(0,100)||String(Date.now()+Math.random()),
+        savedAt: Number.isFinite(Date.parse(item.savedAt)) ? item.savedAt:new Date().toISOString(),
+        date:{weekday:String(item.date?.weekday??'').slice(0,35),hijri:String(item.date?.hijri??'').slice(0,60),gregorian:String(item.date?.gregorian??'').slice(0,60)},
+        snapshot
+      };
+    }
+    function persist() {
+      if(!canStore) return false;
+      try {localStorage.setItem(KEY,JSON.stringify(state));return true;}
+      catch (err) {showStorageWarning('تعذّر حفظ البيانات في هذا المتصفح. يُرجى السماح بتخزين المواقع أو تنزيل نسخة احتياطية.');return false;}
+    }
+    function showStorageWarning(message) {
+      $('storageWarning').textContent=message;
+      $('storageWarning').hidden=false;
+    }
+    try {
+      const probe='__attendance_probe';
+      localStorage.setItem(probe,'ok');localStorage.removeItem(probe);
+      const loaded=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(loaded && typeof loaded==='object') {
+        const restored=sanitizeSnapshot(loaded);
+        if(restored) Object.assign(state,restored);
+        state.archives=Array.isArray(loaded.archives)?loaded.archives.slice(0,1000).map(sanitizeArchive).filter(Boolean):[];
+      }
+    } catch(err) {
+      canStore=false;
+      showStorageWarning('التخزين المحلي غير متاح حاليًا. التطبيق يعمل، لكن السجلات قد لا تُحفظ بعد إغلاقه.');
+    }
+    function toast(message) {
+      const el=$('toast');el.textContent=message;el.classList.add('visible');
+      clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove('visible'),2600);
+    }
+    function getAutomaticDate() {
+      const date=new Date();
+      try {
+        return {
+          weekday:new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(date),
+          gregorian:new Intl.DateTimeFormat('ar-SA',{calendar:'gregory',day:'numeric',month:'long',year:'numeric'}).format(date),
+          hijri:new Intl.DateTimeFormat('ar-SA',{calendar:'islamic-umalqura',day:'numeric',month:'long',year:'numeric'}).format(date)
+        };
+      } catch (err) {
+        return {weekday:new Intl.DateTimeFormat('ar',{weekday:'long'}).format(date),gregorian:new Intl.DateTimeFormat('ar',{day:'numeric',month:'long',year:'numeric'}).format(date),hijri:'غير متاح تلقائيًا'};
+      }
+    }
+    function getDisplayDate() {
+      if(state.dateMode==='auto') return getAutomaticDate();
+      return {weekday:state.manualDate.weekday||'—',gregorian:state.manualDate.gregorian||'—',hijri:state.manualDate.hijri||'—'};
+    }
+    function renderDate() {
+      const date=getDisplayDate();
+      $('weekday').textContent=date.weekday;
+      $('hijri').textContent=date.hijri;
+      $('gregorian').textContent=date.gregorian;
+      $('dateModeHint').textContent=state.dateMode==='auto'?'يُحدّث تلقائيًا حسب تاريخ جهازك':'التاريخ الذي أدخلته يدويًا';
+      $('manualFields').hidden=state.dateMode!=='manual';
+      $('dateMode').value=state.dateMode;
+    }
+    function computeRow(row) {
+      const mode=MODES[row.mode]||MODES.PA;
+      const [a,b]=mode.editable;
+      const result={total:null,present:null,absent:null,error:''};
+      const x=parseNumber(row.values[a]);
+      const y=parseNumber(row.values[b]);
+      result[a]=x;result[b]=y;
+      if(Number.isNaN(x)||Number.isNaN(y)) {result.error='أدخل أعدادًا صحيحة موجبة أو صفرًا فقط.';return result;}
+      if(x===null || y===null) return result;
+      if(row.mode==='PA') result.total=x+y;
+      else if(row.mode==='TP') result.absent=x-y;
+      else result.present=x-y;
+      if(result.total>MAX) result.error='الإجمالي تجاوز الحد المسموح.';
+      else if(result.absent<0) result.error='الحضور لا يمكن أن يتجاوز الإجمالي.';
+      else if(result.present<0) result.error='الغياب لا يمكن أن يتجاوز الإجمالي.';
+      if(result.error) result[mode.computed]=null;
+      return result;
+    }
+    const isValidValue = value => value!==null && Number.isFinite(value) && value>=0;
+    function valueCell(rowIndex, key, row) {
+      const editable=MODES[row.mode].editable.includes(key);
+      return editable
+        ? `<input class="count-input" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" maxlength="9" data-row="${rowIndex}" data-key="${key}" aria-label="${key==='total'?'الإجمالي':key==='present'?'الحضور':'الغياب'}" placeholder="اكتب هنا" autocomplete="off">`
+        : `<div class="computed-value" data-computed="${key}">—</div><div class="calculated-caption">محسوب تلقائيًا</div>`;
+    }
+    function makeTable() {
+      const titleLabels=state.gender==='girls'?['معلمات','طالبات']:['معلمون','طلاب'];
+      $('tableBody').innerHTML=state.rows.map((row,i)=>`
+        <tr data-row-container="${i}">
+          <th scope="row"><span class="person-label">${titleLabels[i]}</span><label class="mode-caption" for="mode-${i}">طريقة الحساب</label>
+            <select id="mode-${i}" class="mode-select" aria-label="طريقة حساب ${titleLabels[i]}" data-row-mode="${i}">
+              ${Object.entries(MODES).map(([id,mode])=>`<option value="${id}" ${row.mode===id?'selected':''}>${mode.name}</option>`).join('')}
+            </select>
+          </th>
+          ${FIELDS.map(key=>`<td>${valueCell(i,key,row)}</td>`).join('')}
+          <td><div class="rate attendance no-data" data-rate="attendance">—</div><div class="rate-bar"><div class="rate-fill" data-fill="attendance"></div></div></td>
+          <td><div class="rate absence no-data" data-rate="absence">—</div><div class="rate-bar absence"><div class="rate-fill" data-fill="absence"></div></div></td>
+        </tr>
+      `).join('');
+      for(let i=0;i<2;i++) renderRow(i);
+    }
+    function renderRow(i) {
+      const row=state.rows[i],result=computeRow(row),root=document.querySelector(`[data-row-container="${i}"]`);
+      if(!root) return;
+      for(const key of FIELDS){
+        const input=root.querySelector(`[data-key="${key}"]`);
+        if(input && input!==document.activeElement) input.value=row.values[key];
+        const computed=root.querySelector(`[data-computed="${key}"]`);
+        if(computed) computed.textContent=isValidValue(result[key])?countFmt.format(result[key]):'—';
+      }
+      for(const [key,field] of [['attendance','present'],['absence','absent']]) {
+        const rate=root.querySelector(`[data-rate="${key}"]`);
+        const fill=root.querySelector(`[data-fill="${key}"]`);
+        const valid=!result.error && isValidValue(result.total) && result.total>0 && isValidValue(result[field]);
+        const percent=valid?result[field]/result.total*100:0;
+        rate.textContent=valid?`${numFmt.format(Math.round(percent*10)/10)}٪`:'—';
+        rate.classList.toggle('no-data',!valid);
+        fill.style.width=(valid?Math.max(0,Math.min(100,percent)):0)+'%';
+      }
+      const errors=state.rows.map((r,j)=>{const v=computeRow(r);return v.error?`${state.gender==='girls'?['المعلمات','الطالبات'][j]:['المعلمين','الطلاب'][j]}: ${v.error}`:''}).filter(Boolean);
+      $('rowErrors').textContent=errors.join(' | ');
+    }
+    function applyGender() {
+      document.body.dataset.gender=state.gender;
+      $('girlsBtn').setAttribute('aria-pressed',String(state.gender==='girls'));
+      $('boysBtn').setAttribute('aria-pressed',String(state.gender==='boys'));
+      document.querySelector('meta[name="theme-color"]').setAttribute('content',state.gender==='girls'?'#bf487c':'#256bc2');
+      makeTable();
+    }
+    function changeMode(index,newMode) {
+      if(!Object.prototype.hasOwnProperty.call(MODES,newMode))return;
+      const row=state.rows[index],previous=computeRow(row);
+      const values={...row.values};
+      for(const key of MODES[newMode].editable){
+        if(isValidValue(previous[key])) values[key]=String(previous[key]);
+      }
+      row.mode=newMode;row.values=values;
+      makeTable();persist();
+    }
+    function createSnapshot() {
+      return {gender:state.gender,dateMode:state.dateMode,manualDate:{...state.manualDate},rows:state.rows.map(row=>({mode:row.mode,values:{...row.values}}))};
+    }
+    function archiveSummary(item) {
+      const gender=item.snapshot.gender==='girls'?'بنات':'بنين';
+      return `${gender} · ${item.date.weekday||'بدون يوم'} · ${item.date.gregorian||'بدون تاريخ'}`;
+    }
+    function renderArchive() {
+      $('archiveCount').textContent=`${countFmt.format(state.archives.length)} ${state.archives.length===1?'سجل':'سجلات'}`;
+      const list=$('archiveList');list.replaceChildren();
+      if(!state.archives.length){const div=document.createElement('div');div.className='archive-empty';div.textContent='لا يوجد أرشيف بعد. اضغط «حفظ في الأرشيف» لإضافة أول سجل.';list.append(div);return;}
+      for(const entry of state.archives){
+        const item=document.createElement('div');item.className='archive-item';
+        const info=document.createElement('div');info.className='archive-info';
+        const title=document.createElement('div');title.className='archive-name';title.textContent=archiveSummary(entry);
+        const meta=document.createElement('div');meta.className='archive-meta';meta.textContent=`${entry.date.hijri||'—'} · حُفظ ${new Date(entry.savedAt).toLocaleString('ar-SA')}`;
+        info.append(title,meta);
+        const actions=document.createElement('div');actions.className='archive-actions';
+        const restore=document.createElement('button');restore.type='button';restore.className='btn btn-secondary btn-small';restore.textContent='استعادة';restore.title='استعادة هذا السجل';restore.addEventListener('click',()=>restoreArchive(entry.id));
+        const remove=document.createElement('button');remove.type='button';remove.className='icon-btn delete';remove.textContent='×';remove.title='حذف السجل';remove.setAttribute('aria-label','حذف السجل');remove.addEventListener('click',()=>removeArchive(entry.id));
+        actions.append(restore,remove);item.append(info,actions);list.append(item);
+      }
+    }
+    function saveArchive() {
+      const errors=state.rows.map(computeRow).filter(v=>v.error);
+      if(errors.length){toast('صحّح الأرقام غير الصحيحة قبل الحفظ.');return;}
+      const anyInput=state.rows.some(row=>MODES[row.mode].editable.some(key=>row.values[key].trim()!==''));
+      if(!anyInput){toast('أدخل بعض الأرقام أولًا لحفظ السجل.');return;}
+      const entry={id:`${Date.now()}-${Math.random().toString(36).slice(2,10)}`,savedAt:new Date().toISOString(),date:getDisplayDate(),snapshot:createSnapshot()};
+      state.archives.unshift(entry);
+      if(!persist()){state.archives.shift();return;}
+      renderArchive();toast('تم حفظ السجل في الأرشيف على هذا الجهاز.');
+    }
+    function restoreArchive(id) {
+      const entry=state.archives.find(a=>a.id===id);if(!entry)return;
+      if(!window.confirm('هل تريد استعادة هذا السجل؟ سيتم استبدال المدخلات الحالية (ولا يُحذف الأرشيف).'))return;
+      const snapshot=sanitizeSnapshot(entry.snapshot);
+      state.gender=snapshot.gender;
+      state.rows=snapshot.rows;
+      // Restore the historical date exactly, rather than rewriting it with today's automatic date.
+      state.dateMode='manual';state.manualDate={...entry.date};
+      $('manualWeekday').value=state.manualDate.weekday;
+      $('manualHijri').value=state.manualDate.hijri;
+      $('manualGregorian').value=state.manualDate.gregorian;
+      applyGender();renderDate();persist();toast('تم استعادة السجل بتاريخه الأصلي.');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function removeArchive(id){
+      if(!window.confirm('هل تريد حذف هذا السجل من الأرشيف نهائيًا؟'))return;
+      state.archives=state.archives.filter(a=>a.id!==id);
+      if(persist()){renderArchive();toast('تم حذف السجل.');}
+    }
+    function exportJson() {
+      const payload={format:'private-attendance-diary',version:1,exportedAt:new Date().toISOString(),draft:createSnapshot(),archives:state.archives};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download=`نسخة-سجل-الحضور-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      toast('تم تجهيز النسخة الاحتياطية للتنزيل.');
+    }
+    async function importJson(file) {
+      if(!file)return;
+      if(file.size>2_000_000){toast('الملف كبير جدًا (الحد ٢ ميجابايت).');return;}
+      try {
+        const obj=JSON.parse(await file.text());
+        if(obj?.format!=='private-attendance-diary'||obj?.version!==1||!Array.isArray(obj.archives))throw Error('invalid format');
+        const imported=obj.archives.slice(0,1000).map(sanitizeArchive).filter(Boolean);
+        if(!window.confirm(`سيتم دمج ${countFmt.format(imported.length)} سجل من النسخة الاحتياطية مع أرشيف الجهاز. هل تريد المتابعة؟`))return;
+        const byId=new Map([...state.archives,...imported].map(e=>[e.id,e]));
+        state.archives=[...byId.values()].sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt));
+        if(persist()){renderArchive();toast('تم استيراد الأرشيف بنجاح.');}
+      }catch(err){toast('ملف النسخة الاحتياطية غير صالح.');}
+    }
+
+    $('tableBody').addEventListener('input',event=>{
+      const input=event.target.closest('[data-key]');if(!input)return;
+      const i=Number(input.dataset.row),key=input.dataset.key;
+      state.rows[i].values[key]=input.value;renderRow(i);persist();
+    });
+    $('tableBody').addEventListener('change',event=>{
+      const select=event.target.closest('[data-row-mode]');if(select)changeMode(Number(select.dataset.rowMode),select.value);
+    });
+    $('girlsBtn').addEventListener('click',()=>{if(state.gender==='girls')return;state.gender='girls';applyGender();persist();});
+    $('boysBtn').addEventListener('click',()=>{if(state.gender==='boys')return;state.gender='boys';applyGender();persist();});
+    $('dateMode').addEventListener('change',event=>{
+      state.dateMode=event.target.value==='manual'?'manual':'auto';
+      if(state.dateMode==='manual'&&!Object.values(state.manualDate).some(Boolean)){
+        state.manualDate=getAutomaticDate();
+        $('manualWeekday').value=state.manualDate.weekday;
+        $('manualHijri').value=state.manualDate.hijri;
+        $('manualGregorian').value=state.manualDate.gregorian;
+      }
+      renderDate();persist();
+    });
+    for (const [id,key] of [['manualWeekday','weekday'],['manualHijri','hijri'],['manualGregorian','gregorian']]) {
+      $(id).value=state.manualDate[key];
+      $(id).addEventListener('input',event=>{state.manualDate[key]=event.target.value;renderDate();persist();});
+    }
+    $('saveArchiveBtn').addEventListener('click',saveArchive);
+    $('newRecordBtn').addEventListener('click',()=>{
+      if(!window.confirm('هل تريد بدء سجل جديد؟ سيتم مسح الأرقام الحالية. احفظ السجل القديم في الأرشيف أولًا إذا احتجته.'))return;
+      state.rows=[blankRow(),blankRow()];makeTable();persist();toast('السجل الجديد جاهز.');
+    });
+    $('printBtn').addEventListener('click',()=>window.print());
+    $('exportBtn').addEventListener('click',exportJson);
+    $('importBtn').addEventListener('click',()=>$('importFile').click());
+    $('importFile').addEventListener('change',async event=>{await importJson(event.target.files?.[0]);event.target.value='';});
+    applyGender();renderDate();renderArchive();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden && state.dateMode==='auto')renderDate();});
+    window.setInterval(()=>{if(state.dateMode==='auto')renderDate();},60_000);
+    if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+      window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+    }
+  })();
+  </script>
+</body>
+</html>
